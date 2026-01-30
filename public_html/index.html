@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MusicStream Premium</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:linear-gradient(135deg,#1a1a2e 0%,#000000 50%,#1a1a2e 100%);
+  color:white;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.header{
+  padding:16px;
+  border-bottom:1px solid #333;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.logo{
+  width:48px;height:48px;
+  background:linear-gradient(135deg,#4ade80,#3b82f6);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+}
+.header h1{font-size:22px;text-align:center;}
+
+.upload-section{
+  padding:16px;text-align:center;border-bottom:1px solid #333;
+}
+.upload-btn{
+  background:linear-gradient(135deg,#4ade80,#3b82f6);
+  color:white;padding:10px 20px;
+  border:none;border-radius:24px;font-size:15px;
+  cursor:pointer;font-weight:bold;transition:transform .2s;
+}
+.upload-btn:hover{transform:scale(1.05)}
+.info-text{margin-top:8px;font-size:13px;color:#9ca3af}
+
+.search-section{
+  padding:16px;
+  border-bottom:1px solid #333;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+}
+.search-container{
+  position:relative;
+  max-width:500px;
+  width:100%;
+}
+.search-input{
+  width:100%;
+  padding:12px 45px 12px 45px;
+  background:#1f2937;
+  border:2px solid #374151;
+  border-radius:24px;
+  color:white;
+  font-size:15px;
+  outline:none;
+  transition:all 0.3s;
+}
+.search-input:focus{
+  border-color:#4ade80;
+  box-shadow:0 0 0 3px rgba(74,222,128,0.1);
+}
+.search-icon{
+  position:absolute;
+  left:15px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:18px;
+  color:#9ca3af;
+  pointer-events:none;
+}
+.clear-search{
+  position:absolute;
+  right:15px;
+  top:50%;
+  transform:translateY(-50%);
+  background:none;
+  border:none;
+  color:#9ca3af;
+  cursor:pointer;
+  font-size:18px;
+  display:none;
+  transition:color 0.2s;
+}
+.clear-search:hover{
+  color:white;
+}
+.clear-search.show{
+  display:block;
+}
+
+.container{
+  display:flex;
+  padding:16px;
+  gap:16px;
+  max-width:1400px;
+  margin:0 auto;
+}
+.sidebar{
+  flex:0.4;
+  max-width:220px;
+  min-width:150px;
+}
+.genre-list{display:flex;flex-direction:column;gap:8px}
+.genre-item{
+  padding:10px;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:all .2s;
+  text-align:center;
+  font-size:15px;
+}
+.genre-item:hover{background:#374151}
+.genre-item.active{background:linear-gradient(135deg,#4ade80,#3b82f6)}
+
+.playlist{flex:1;min-width:250px;}
+.playlist h2{font-size:20px;margin-bottom:16px;padding:0 8px;text-align:center;}
+.playlist-items{display:flex;flex-direction:column;gap:8px;max-height:500px;overflow-y:auto}
+.song-item{padding:12px;background:#1f2937;border-radius:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all .2s;}
+.song-item:hover{background:#374151}
+.song-item.active{background:linear-gradient(135deg,#9333ea,#ec4899);transform:scale(1.02);}
+.song-info h3{font-size:15px;}
+.song-info p{font-size:13px;color:#9ca3af;}
+.song-item.active .song-info p{color:#e5e7eb;}
+.song-actions{display:flex;gap:8px;}
+.action-btn{background:none;border:none;color:white;cursor:pointer;font-size:18px;transition:transform .2s;}
+.action-btn:hover{transform:scale(1.2)}
+.delete-btn{color:#ef4444;}
+.delete-btn:hover{color:#dc2626;}
+.highlight{background:#4ade80;color:#000;padding:2px 4px;border-radius:3px;font-weight:bold;}
+
+.player{flex:2;display:flex;flex-direction:column;}
+.album-art{background:linear-gradient(135deg,#9333ea,#ec4899);border-radius:20px;margin-bottom:24px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.album-art img{width:100%;height:100%;object-fit:cover;border-radius:20px;}
+.album-icon{font-size:60px;}
+.song-details{text-align:center;margin-bottom:24px;}
+.song-details h2{font-size:24px;}
+.song-details .artist{font-size:16px;color:#9ca3af;}
+
+.progress-container{margin-bottom:24px;}
+.time-display{display:flex;justify-content:space-between;font-size:14px;color:#9ca3af;margin-bottom:8px;}
+.progress-bar{width:100%;height:8px;background:#374151;border-radius:4px;cursor:pointer;position:relative;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#4ade80,#3b82f6);border-radius:4px;transition:width .1s linear;position:relative;}
+
+.controls{display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:24px;}
+.control-btn{background:none;border:none;color:white;cursor:pointer;padding:12px;border-radius:50%;transition:all .3s;font-size:20px;}
+.control-btn:hover{background:#374151;}
+.control-btn.active{color:#4ade80;}
+.play-btn{width:64px;height:64px;background:linear-gradient(135deg,#4ade80,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 24px rgba(74,222,128,.4);transition:transform .2s;}
+.play-btn:hover{transform:scale(1.1)}
+
+.volume-container{display:flex;align-items:center;gap:16px;max-width:300px;margin:0 auto;}
+.volume-icon{font-size:20px;color:#9ca3af;}
+.volume-slider{flex:1;height:8px;border-radius:4px;background:#374151;appearance:none;cursor:pointer;}
+.volume-slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:white;border-radius:50%;cursor:pointer;}
+.volume-slider::-moz-range-thumb{width:16px;height:16px;background:white;border-radius:50%;cursor:pointer;border:none;}
+.volume-text{font-size:14px;color:#9ca3af;min-width:40px;text-align:right;}
+.empty-state{text-align:center;padding:40px;color:#9ca3af;}
+
+/* ===== Responsive ===== */
+@media (max-width:1024px){
+  .container{flex-wrap:wrap;}
+  .sidebar{flex:1 1 100%;max-width:100%;text-align:center;}
+  .genre-item{display:inline-block;margin:4px;}
+  .playlist{flex:1 1 100%;max-width:100%;}
+  .player{flex:1 1 100%;max-width:100%;order:3;}
+}
+@media (max-width:768px){
+  .header h1{font-size:20px;}
+  .upload-btn{font-size:14px;padding:8px 16px;}
+  .search-input{font-size:14px;padding:10px 40px 10px 40px;}
+  .song-details h2{font-size:20px;}
+  .song-details .artist{font-size:14px;}
+  .album-icon{font-size:50px;}
+  .play-btn{width:56px;height:56px;font-size:24px;}
+  .control-btn{font-size:18px;padding:8px;}
+}
+@media (max-width:480px){
+  body{font-size:14px;}
+  .header h1{font-size:18px;}
+  .upload-section{padding:12px;}
+  .search-section{padding:12px;}
+  .search-input{font-size:13px;padding:8px 35px 8px 35px;}
+  .search-icon, .clear-search{font-size:16px;}
+  .container{padding:12px;}
+  .album-art{border-radius:16px;margin-bottom:16px;}
+  .play-btn{width:50px;height:50px;font-size:22px;}
+  .control-btn{font-size:16px;padding:6px;}
+  .volume-container{gap:10px;}
+  .genre-item{font-size:13px;padding:8px;}
+  .song-info h3{font-size:13px;}
+  .action-btn{font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header"><div class="logo">🎵</div><h1>Wolf Music</h1></div>
+
+<div class="upload-section">
+  <input type="file" id="fileInput" accept="audio/*" multiple style="display:none;">
+  <button class="upload-btn" onclick="document.getElementById('fileInput').click()">📁 Cargar Canciones</button>
+  <p class="info-text">Cada canción puede tener una carátula y un género propio</p>
+</div>
+
+<div class="search-section">
+  <div class="search-container">
+    <span class="search-icon">🔍</span>
+    <input 
+      type="text" 
+      id="searchInput" 
+      class="search-input" 
+      placeholder="Buscar por título, artista o género..."
+      autocomplete="off"
+    >
+    <button class="clear-search" id="clearSearch" onclick="clearSearch()">✕</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="sidebar">
+    <h3>🎶 Géneros</h3>
+    <div id="genreList" class="genre-list"></div>
+  </div>
+
+  <div class="playlist">
+    <h2>Tu Playlist (<span id="songCount">0</span>)</h2>
+    <div class="playlist-items" id="playlistItems">
+      <div class="empty-state"><p>📂 No hay canciones cargadas</p></div>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="album-art" id="albumArt"><div class="album-icon">🎵</div></div>
+    <div class="song-details"><h2 id="songTitle">Sin canción</h2><p class="artist" id="songArtist">Carga tus canciones para comenzar</p></div>
+
+    <div class="progress-container">
+      <div class="time-display"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
+      <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" id="shuffleBtn" onclick="toggleShuffle()">🔀</button>
+      <button class="control-btn" onclick="previousSong()">⏮️</button>
+      <button class="play-btn" onclick="togglePlay()" id="playBtn">▶️</button>
+      <button class="control-btn" onclick="nextSong()">⏭️</button>
+      <button class="control-btn" id="repeatBtn" onclick="toggleRepeat()">🔁</button>
+    </div>
+
+    <div class="volume-container">
+      <span class="volume-icon">🔊</span>
+      <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70">
+      <span class="volume-text" id="volumeText">70%</span>
+    </div>
+  </div>
+</div>
+
+<script>
+let db;
+let songs=[],genres=new Set(),currentGenre=null,currentSongIndex=0,isShuffle=false,isRepeat=false,audio=null,searchQuery='';
+const colors=['linear-gradient(135deg,#9333ea,#ec4899)','linear-gradient(135deg,#2563eb,#06b6d4)','linear-gradient(135deg,#ea580c,#dc2626)','linear-gradient(135deg,#4f46e5,#9333ea)','linear-gradient(135deg,#ca8a04,#ea580c)','linear-gradient(135deg,#059669,#14b8a6)'];
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open("MusicStreamDB_Generos",1);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains("songs")) db.createObjectStore("songs",{keyPath:"id",autoIncrement:true});
+    };
+    req.onsuccess=e=>{db=e.target.result;resolve(db);};
+    req.onerror=e=>reject(e);
+  });
+}
+
+async function saveSong(song){
+  const tx=db.transaction("songs","readwrite");
+  tx.objectStore("songs").put(song);
+}
+
+async function deleteSongFromDB(id){
+  const tx=db.transaction("songs","readwrite");
+  tx.objectStore("songs").delete(id);
+}
+
+async function loadAllSongs(){
+  const tx=db.transaction("songs","readonly");
+  const store=tx.objectStore("songs");
+  const req=store.getAll();
+  return new Promise(res=>{ req.onsuccess=()=>res(req.result); req.onerror=()=>res([]); });
+}
+
+// Cargar canciones guardadas (sin duplicados)
+openDB().then(async()=>{
+  const stored=await loadAllSongs();
+  if(stored.length>0){
+    songs = stored.filter((v,i,a)=>
+      a.findIndex(t=>(t.title===v.title && t.genre===v.genre))===i
+    );
+    songs.sort((a,b)=>a.title.localeCompare(b.title,'es',{sensitivity:'base'}));
+    songs.forEach(s=>genres.add(s.genre));
+    renderGenres();
+    currentGenre=[...genres][0];
+    renderPlaylist();
+  }
+});
+
+// Subir canciones nuevas sin duplicar
+document.getElementById("fileInput").addEventListener("change",e=>{
+  const files=[...e.target.files];
+  if(!files.length)return;
+  let loaded=0;
+  for(const f of files){
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      const fullName = f.name.replace(/\.[^/.]+$/,'');
+      let songTitle = fullName;
+      let artistName = "";
+      
+      // Detectar formatos comunes: "Artista - Canción" o "Canción - Artista"
+      if(fullName.includes(' - ')){
+        const parts = fullName.split(' - ');
+        if(parts.length === 2){
+          // Asumir formato "Artista - Canción"
+          artistName = parts[0].trim();
+          songTitle = parts[1].trim();
+        }
+      }
+      
+      // Pedir género
+      const genre = prompt(`🎶 ¿Qué género tiene "${songTitle}"?`, "Pop") || "Sin género";
+      
+      // Solo preguntar artista si NO se detectó automáticamente
+      if(!artistName){
+        artistName = prompt(`🎤 ¿Quién interpreta "${songTitle}"?\n(Deja vacío si desconoces)`, "") || "Artista desconocido";
+      }
+      
+      const exists = songs.some(s => s.title === songTitle && s.genre === genre && s.artist === artistName);
+      if (!exists) {
+        const song={
+          title: songTitle,
+          artist: artistName,
+          genre: genre,
+          data: ev.target.result,
+          color: colors[songs.length % colors.length],
+          cover: null
+        };
+        songs.push(song);
+        genres.add(genre);
+        await saveSong(song);
+      }
+      loaded++;
+      if(loaded===files.length){
+        songs.sort((a,b)=>a.title.localeCompare(b.title,'es',{sensitivity:'base'}));
+        renderGenres();
+        currentGenre=genre;
+        renderPlaylist();
+        showNotice(`✅ ${loaded} canción(es) agregada(s)`);
+      }
+    };
+    reader.readAsDataURL(f);
+  }
+  e.target.value = '';
+});
+
+function renderGenres(){
+  const list=document.getElementById("genreList");
+  if(genres.size===0){ list.innerHTML = '<div class="genre-item active">Sin género</div>'; return; }
+  list.innerHTML=[...genres].map(g=>`
+    <div class="genre-item ${g===currentGenre?'active':''}" onclick="selectGenre(\`${escapeForTemplate(g)}\`)">${escapeHtml(g)}</div>
+  `).join('');
+}
+
+function selectGenre(g){
+  currentGenre=g;
+  renderGenres();
+  renderPlaylist();
+}
+
+function renderPlaylist(){
+  const container=document.getElementById("playlistItems");
+  let filtered=songs.filter(s=>s.genre===currentGenre);
+  
+  // Aplicar búsqueda si hay query
+  if(searchQuery.trim()){
+    const query = searchQuery.toLowerCase();
+    filtered = filtered.filter(s => 
+      s.title.toLowerCase().includes(query) || 
+      s.artist.toLowerCase().includes(query) ||
+      s.genre.toLowerCase().includes(query)
+    );
+  }
+  
+  if(!filtered.length){
+    const msg = searchQuery.trim() ? '🔍 No se encontraron resultados' : '📂 No hay canciones en este género';
+    container.innerHTML=`<div class="empty-state"><p>${msg}</p></div>`; 
+    document.getElementById("songCount").textContent=0; 
+    return;
+  }
+  
+  container.innerHTML=filtered.map((s,i)=>`
+    <div class="song-item ${i===currentSongIndex && !searchQuery?'active':''}" onclick="selectSongByTitle(\`${escapeForTemplate(s.title)}\`,\`${escapeForTemplate(currentGenre)}\`)">
+      <div class="song-info">
+        <h3>${highlightText(escapeHtml(s.title), searchQuery)}</h3>
+        <p>${highlightText(escapeHtml(s.artist), searchQuery)} • ${highlightText(escapeHtml(s.genre), searchQuery)}</p>
+      </div>
+      <div class="song-actions">
+        <button class="action-btn" onclick="event.stopPropagation();changeCoverByTitle(\`${escapeForTemplate(s.title)}\`,\`${escapeForTemplate(currentGenre)}\`)" title="Cambiar carátula">🖼️</button>
+        <button class="action-btn delete-btn" onclick="event.stopPropagation();deleteSongByTitle(\`${escapeForTemplate(s.title)}\`,\`${escapeForTemplate(currentGenre)}\`)" title="Eliminar canción">🗑️</button>
+      </div>
+    </div>`).join('');
+  document.getElementById("songCount").textContent=filtered.length;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function escapeForTemplate(str) {
+  return str.replace(/`/g, '\\`').replace(/\\/g, '\\\\').replace(/\$/g, '\\$');
+}
+
+function highlightText(text, query) {
+  if (!query.trim()) return text;
+  const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${safeQuery})`, 'gi');
+  return text.replace(regex, '<span class="highlight">$1</span>');
+}
+
+function selectSongByTitle(title, genre){
+  const filtered=songs.filter(s=>s.genre===genre);
+  const index = filtered.findIndex(s => s.title === title);
+  if(index >= 0){
+    selectSong(genre, index);
+  }
+}
+
+function changeCoverByTitle(title, genre){
+  const filtered=songs.filter(s=>s.genre===genre);
+  const index = filtered.findIndex(s => s.title === title);
+  if(index >= 0){
+    changeCover(genre, index);
+  }
+}
+
+function deleteSongByTitle(title, genre){
+  const filtered=songs.filter(s=>s.genre===genre);
+  const index = filtered.findIndex(s => s.title === title);
+  if(index >= 0){
+    deleteSong(genre, index);
+  }
+}
+
+function changeCover(genre,index){
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='image/*';
+  input.onchange=e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      const filtered=songs.filter(s=>s.genre===genre);
+      const song=filtered[index];
+      const idxAll = songs.findIndex(s => s.title===song.title && s.genre===song.genre);
+      if(idxAll>=0){
+        songs[idxAll].cover = ev.target.result;
+        await saveSong(songs[idxAll]);
+      } else {
+        song.cover = ev.target.result;
+        await saveSong(song);
+      }
+      const currentFiltered = songs.filter(s=>s.genre===currentGenre);
+      if(currentFiltered[currentSongIndex] && currentFiltered[currentSongIndex].title===song.title && currentFiltered[currentSongIndex].genre===song.genre){
+        renderCover(song);
+      }
+      renderPlaylist();
+      showNotice('🖼️ Carátula actualizada');
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+async function deleteSong(genre, index) {
+  const filtered = songs.filter(s => s.genre === genre);
+  const songToDelete = filtered[index];
+  
+  if (!confirm(`¿Eliminar "${songToDelete.title}"?`)) return;
+  
+  const idxAll = songs.findIndex(s => s.title === songToDelete.title && s.genre === songToDelete.genre);
+  
+  if (idxAll >= 0) {
+    if (songs[idxAll].id) {
+      await deleteSongFromDB(songs[idxAll].id);
+    }
+    
+    songs.splice(idxAll, 1);
+    
+    if (!songs.some(s => s.genre === genre)) {
+      genres.delete(genre);
+      if (genres.size > 0) {
+        currentGenre = [...genres][0];
+      } else {
+        currentGenre = null;
+      }
+      renderGenres();
+    }
+    
+    if (audio && currentSongIndex === index) {
+      audio.pause();
+      audio = null;
+      document.getElementById('playBtn').textContent = '▶️';
+      currentSongIndex = 0;
+    } else if (currentSongIndex > index) {
+      currentSongIndex--;
+    }
+    
+    renderPlaylist();
+    showNotice('🗑️ Canción eliminada');
+  }
+}
+
+function selectSong(genre,i){
+  const filtered=songs.filter(s=>s.genre===genre);
+  currentSongIndex=i;
+  loadSong(filtered[i]);
+  audio.play().catch(()=>{});
+  document.getElementById("playBtn").textContent='⏸️';
+}
+
+function loadSong(song){
+  if(audio){ try{ audio.pause(); }catch(e){} audio.src=''; audio=null; }
+  audio=new Audio(song.data);
+  audio.volume=document.getElementById('volumeSlider').value/100;
+  audio.loop=isRepeat;
+  audio.onloadedmetadata=()=>{document.getElementById('totalTime').textContent=formatTime(audio.duration);};
+  audio.ontimeupdate=()=>{ if(!audio || !audio.duration) return; const p=(audio.currentTime/audio.duration)*100; document.getElementById('progressFill').style.width=(p||0)+'%'; document.getElementById('currentTime').textContent=formatTime(audio.currentTime); };
+  audio.onended=()=>{ if(isRepeat){ audio.play().catch(()=>{}); } else { nextSong(); } };
+  document.getElementById('songTitle').textContent=song.title;
+  document.getElementById('songArtist').textContent=song.artist;
+  renderCover(song);
+  renderPlaylist();
+}
+
+function renderCover(song){
+  const art=document.getElementById('albumArt');
+  art.innerHTML='';
+  if(song.cover){
+    const img=document.createElement('img');
+    img.src=song.cover;
+    art.appendChild(img);
+  } else {
+    const icon=document.createElement('div');
+    icon.className='album-icon';
+    icon.textContent='🎵';
+    art.appendChild(icon);
+  }
+  art.style.background=song.color || colors[0];
+}
+
+function togglePlay(){ if(!audio) return; if(audio.paused){ audio.play().then(()=>{ document.getElementById('playBtn').textContent='⏸️'; }).catch(()=>{}); } else { audio.pause(); document.getElementById('playBtn').textContent='▶️'; } }
+
+function nextSong(){
+  const f=songs.filter(s=>s.genre===currentGenre);
+  if(!f.length) return;
+  currentSongIndex = (currentSongIndex+1) % f.length;
+  loadSong(f[currentSongIndex]);
+  audio.play().catch(()=>{});
+  document.getElementById('playBtn').textContent='⏸️';
+}
+
+function previousSong(){
+  const f=songs.filter(s=>s.genre===currentGenre);
+  if(!f.length) return;
+  if(audio && audio.currentTime>3){ audio.currentTime = 0; return; }
+  currentSongIndex = (currentSongIndex-1 + f.length) % f.length;
+  loadSong(f[currentSongIndex]);
+  audio.play().catch(()=>{});
+  document.getElementById('playBtn').textContent='⏸️';
+}
+
+function toggleShuffle(){
+  isShuffle = !isShuffle;
+  document.getElementById('shuffleBtn').classList.toggle('active');
+  showNotice(isShuffle ? "🔀 Aleatorio ON" : "🔀 Aleatorio OFF");
+}
+
+function toggleRepeat(){
+  isRepeat = !isRepeat;
+  if(audio) audio.loop = isRepeat;
+  document.getElementById('repeatBtn').classList.toggle('active');
+  showNotice(isRepeat ? "🔁 Repetir ON" : "🔁 Repetir OFF");
+}
+
+document.getElementById('volumeSlider').addEventListener('input', e=>{
+  if(audio) audio.volume = e.target.value/100;
+  document.getElementById('volumeText').textContent = e.target.value + '%';
+});
+
+document.getElementById('progressBar').addEventListener('click', e=>{
+  if(!audio || !audio.duration) return;
+  const r = e.target.getBoundingClientRect();
+  const p = (e.clientX - r.left) / r.width;
+  audio.currentTime = p * audio.duration;
+});
+
+// Funciones de búsqueda
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  const clearBtn = document.getElementById('clearSearch');
+  if (searchQuery.trim()) {
+    clearBtn.classList.add('show');
+  } else {
+    clearBtn.classList.remove('show');
+  }
+  renderPlaylist();
+});
+
+function clearSearch() {
+  searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('clearSearch').classList.remove('show');
+  renderPlaylist();
+}
+
+function formatTime(sec){ if(isNaN(sec) || !isFinite(sec)) return '0:00'; const m = Math.floor(sec/60); const s = Math.floor(sec % 60); return `${m}:${s.toString().padStart(2,'0')}`; }
+
+function showNotice(msg){
+  const n = document.createElement('div');
+  n.textContent = msg;
+  n.style.position = 'fixed';
+  n.style.bottom = '40px';
+  n.style.right = '40px';
+  n.style.background = 'rgba(0,0,0,0.7)';
+  n.style.padding = '10px 20px';
+  n.style.borderRadius = '10px';
+  n.style.fontSize = '14px';
+  n.style.color = 'white';
+  n.style.zIndex = 9999;
+  n.style.opacity = '1';
+  n.style.transition = 'opacity .3s';
+  document.body.appendChild(n);
+  setTimeout(()=>{ n.style.opacity = '0'; }, 1000);
+  setTimeout(()=>{ n.remove(); }, 1400);
+}
+</script>
+</body>
+</html>
